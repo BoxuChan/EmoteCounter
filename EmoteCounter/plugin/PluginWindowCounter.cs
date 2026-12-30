@@ -85,7 +85,7 @@ namespace EmoteCounter
                 {
                     counterUI.Add(new CounterUIData()
                     {
-                        lastValue = Service.emoteCounters[idx].Value,
+                        lastValue = CounterTotals.Displayed(Service.emoteCounters[idx]),
                         flashRemaining = -1.0f,
                     });
                 }
@@ -102,10 +102,11 @@ namespace EmoteCounter
                     continue;
                 }
 
+                var value = CounterTotals.Displayed(counter);
                 var isPatCounter = counter.Name == EmoteConstants.PatName;
                 if (!isPatCounter)
                 {
-                    if (counter.Value == 0)
+                    if (value == 0)
                     {
                         uiData.canShow = false;
                         continue;
@@ -114,9 +115,9 @@ namespace EmoteCounter
                     uiData.expandWhenUpdated = true;
                 }
 
-                if (uiData.lastValue != counter.Value)
+                if (uiData.lastValue != value)
                 {
-                    uiData.lastValue = counter.Value;
+                    uiData.lastValue = value;
                     uiData.flashRemaining = updateFlashDuration;
                 }
 
@@ -177,6 +178,7 @@ namespace EmoteCounter
             }
 
             var hideCollapsedTimers = Service.pluginConfig.collapseCounterUI && collapseTimeRemaining < 0.0f;
+
             if (ImGui.BeginTable("##counters", 2, ImGuiTableFlags.None))
             {
                 for (int idx = 0; idx < counterUI.Count; idx++)
@@ -202,7 +204,7 @@ namespace EmoteCounter
                     ImGui.TextColored(colorName, $" {counter.descUI}:");
                     ImGui.TableSetBgColor(ImGuiTableBgTarget.CellBg, cellBgColor);
                     ImGui.TableSetColumnIndex(1);
-                    ImGui.TextColored(colorValue, $" {counter.Value} ");
+                    ImGui.TextColored(colorValue, $" {CounterTotals.Displayed(counter)} ");
                     ImGui.TableSetBgColor(ImGuiTableBgTarget.CellBg, cellBgColor);
                 }
 

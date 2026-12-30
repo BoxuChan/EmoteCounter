@@ -1,22 +1,95 @@
 ﻿using Dalamud.Bindings.ImGui;
 using Dalamud.Interface.Windowing;
 using System;
+using System.Linq;
 using System.Numerics;
 
 namespace EmoteCounter
 {
     public class PluginWindowConfig : Window, IDisposable
     {
+        private string newGroupName = string.Empty;
+
         public PluginWindowConfig() : base("Emote Config")
         {
             IsOpen = false;
 
-            SizeConstraints = new WindowSizeConstraints() { MinimumSize = new Vector2(100, 0), MaximumSize = new Vector2(300, 3000) };
+            SizeConstraints = new WindowSizeConstraints() { MinimumSize = new Vector2(100, 0), MaximumSize = new Vector2(400, 3000) };
             Flags = ImGuiWindowFlags.AlwaysAutoResize | ImGuiWindowFlags.NoScrollbar;
         }
 
         public void Dispose()
         {
+        }
+
+        private void DrawGroups() {
+            var config = Service.pluginConfig;
+            Service.emoteDataManager.ConditionalInitialize();
+
+            ImGui.Separator();
+            ImGui.Text("Counter Window Shows:");
+
+            var labels = new[] { "Current Character", "Global (All Characters)" }.Concat(config.CharacterGroups.Select(x => $"Group: {x.Name}")).ToArray();
+            
+            var selected = config.counterScope switch {
+                CounterScope.Global => 1,
+                CounterScope.Group => config.CharacterGroups.FindIndex(x => x.Id == config.counterGroupId) is var i && i >= 0 ? i + 2 : 0,
+                _ => 0,
+            };
+
+            if (ImGui.Combo("##counterScope", ref selected, labels, labels.Length)) {
+                config.counterScope = selected == 0 ? CounterScope.Character : selected == 1 ? CounterScope.Global : CounterScope.Group;
+                config.counterGroupId = selected >= 2 ? config.CharacterGroups[selected - 2].Id : string.Empty;
+                config.Save();
+            }
+
+            ImGui.Separator();
+            ImGui.Text("Character Groups:");
+            ImGui.InputText("##newGroupName", ref newGroupName, 64);
+            ImGui.SameLine();
+            
+            if (ImGui.Button("Add Group") && !string.IsNullOrWhiteSpace(newGroupName)) {
+                config.CharacterGroups.Add(new CharacterGroup() { Name = newGroupName.Trim() });
+                newGroupName = string.Empty;
+                config.Save();
+            }
+
+            CharacterGroup? toDelete = null;
+            foreach (var group in config.CharacterGroups) {
+                ImGui.PushID(group.Id);
+                if (ImGui.TreeNode($"{group.Name}###group")) {
+                    var name = group.Name;
+                    if (ImGui.InputText("Name", ref name, 64)) {
+                        group.Name = name;
+                        config.Save();
+                    }
+
+                    foreach (var owner in config.EmoteData.Where(x => x.CID != 0)) {
+                        var isMember = group.CharacterIds.Contains(owner.CID);
+                        if (ImGui.Checkbox($"{owner.Name}##{owner.CID}", ref isMember)) {
+                            if (isMember) {
+                                group.CharacterIds.Add(owner.CID);
+                            } else {
+                                group.CharacterIds.Remove(owner.CID);
+                            }
+                            config.Save();
+                        }
+                    }
+
+                    if (ImGui.Button("Delete Group (Hold Ctrl)") && ImGui.GetIO().KeyCtrl) {
+                        toDelete = group;
+                    }
+
+                    ImGui.TreePop();
+                }
+                ImGui.PopID();
+            }
+
+            if (toDelete != null)
+            {
+                config.CharacterGroups.Remove(toDelete);
+                config.Save();
+            }
         }
 
         public override void Draw()
@@ -39,6 +112,8 @@ namespace EmoteCounter
 
                 Service.plugin.OnCounterWindowConfigChanged();
             }
+
+            DrawGroups();
 
             bool showSpecialPats = Service.pluginConfig.showSpecialPats;
             bool showProgressNotify = Service.pluginConfig.showProgressNotify;

@@ -17,6 +17,7 @@ namespace EmoteCounter
         private UIReaderBannerMIP uiReaderBannerMIP;
         private PluginWindowConfig windowConfig;
         private PluginWindowCounter windowCounters;
+        private EmoteCounterIpc ipc;
 
         [PluginService] internal static IDalamudPluginInterface pluginInterface { get; private set; } = null!;
 
@@ -32,6 +33,7 @@ namespace EmoteCounter
 
             Service.emoteDataManager = new EmoteDataManager();
             Service.splashScreen = new SplashScreenUI();
+            ipc = new EmoteCounterIpc();
 
             uiReaderVoteMvp = new UIReaderVoteMvp();
             uiReaderBannerMIP = new UIReaderBannerMIP();
@@ -85,6 +87,7 @@ namespace EmoteCounter
 
         public void Dispose()
         {
+            ipc.Dispose();
             Service.splashScreen.Dispose();
 
             emoteReader.Dispose();

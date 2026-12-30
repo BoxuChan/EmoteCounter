@@ -20,6 +20,10 @@ namespace EmoteCounter
         // data source, version: 2
         public List<EmoteOwnerDB> EmoteData { get; set; } = new();
 
+        public List<CharacterGroup> CharacterGroups { get; set; } = new();
+        public CounterScope counterScope { get; set; } = CounterScope.Character;
+        public string counterGroupId { get; set; } = string.Empty;
+
         public bool showSpecialPats { get; set; } = true;
         public bool showProgressNotify { get; set; } = true;
         public bool showFlyText { get; set; } = true;

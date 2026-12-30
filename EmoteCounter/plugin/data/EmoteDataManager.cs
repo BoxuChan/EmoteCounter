@@ -65,6 +65,7 @@ namespace EmoteCounter
 
             LoadOrCreateOwnerDB();
             CopyDBValuesToCounters();
+            SaveOwnerDB();
         }
 
         private void UpdateOwner()

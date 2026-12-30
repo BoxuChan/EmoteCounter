@@ -58,7 +58,7 @@ namespace EmoteCounter
                     useColor = 0xff00d7ff;
                 }
 
-                Service.flyTextGui?.AddFlyText(FlyTextKind.DamageCritDh, 0, counterOb.Value, 0, useDesc, useSubDesc, useColor, 0, 0);
+                Service.flyTextGui?.AddFlyText(FlyTextKind.DamageCritDh, 0, CounterTotals.Displayed(counterOb), 0, useDesc, useSubDesc, useColor, 0, 0);
             }
 
             stopProcessing = false;

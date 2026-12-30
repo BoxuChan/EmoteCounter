@@ -12,7 +12,7 @@ namespace EmoteCounter
                 var useDesc = counterOb.descSingular.ToUpper();
                 var useSubDesc = Service.pluginConfig.showFlyTextNames && instigator != null ? instigator.Name : " ";
 
-                Service.flyTextGui?.AddFlyText(FlyTextKind.DamageCritDh, 0, counterOb.Value, 0, useDesc, useSubDesc, 0xff00ff00, 0, 0);
+                Service.flyTextGui?.AddFlyText(FlyTextKind.DamageCritDh, 0, CounterTotals.Displayed(counterOb), 0, useDesc, useSubDesc, 0xff00ff00, 0, 0);
             }
 
             stopProcessing = false;
